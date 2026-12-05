@@ -1,1 +1,416 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F8DCE5">
+<title>DebtBook</title>
+<style>
+:root {
+  --pink:#F8DCE5;
+  --cream:#FFF9F7;
+  --rose:#A7476D;
+  --dark:#813F5B;
+  --muted:#92566D;
+  --white:#FFFFFF;
+  --line:#F0D5DF;
+  --green:#477B61;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--cream);
+  color:var(--dark);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  background:var(--pink);
+  padding:25px 20px 22px;
+  border-radius:0 0 25px 25px;
+}
+.header-inner, main { max-width:650px; margin:auto; }
+.brand { font-size:27px; font-weight:800; letter-spacing:-.7px; }
+.tagline { margin-top:5px; font-size:13px; color:var(--muted); }
+main { padding:18px 16px 40px; }
+.summary {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:20px;
+}
+.stat {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:15px;
+}
+.stat small { display:block; color:var(--muted); font-size:12px; }
+.stat strong { display:block; font-size:20px; margin-top:7px; }
+.section-title { font-size:17px; font-weight:750; margin:22px 0 12px; }
+.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:15px;
+}
+label { display:block; font-size:13px; font-weight:650; margin:12px 0 6px; }
+input,select,textarea {
+  width:100%;
+  border:1px solid var(--line);
+  background:#FFFCFB;
+  border-radius:11px;
+  padding:12px;
+  font-size:16px;
+  color:var(--dark);
+  outline:none;
+}
+input:focus,select:focus,textarea:focus { border-color:var(--rose); }
+textarea { min-height:65px; resize:vertical; }
+button {
+  border:0;
+  border-radius:12px;
+  padding:12px 15px;
+  font-size:14px;
+  font-weight:700;
+  cursor:pointer;
+}
+.primary { background:var(--rose); color:white; width:100%; margin-top:16px; }
+.secondary { background:var(--pink); color:var(--dark); }
+.small-button { padding:9px 11px; font-size:12px; }
+.danger { background:#FBECEE; color:#A33D4D; }
+.segment {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  background:#FFF2F5;
+  padding:5px;
+  border-radius:13px;
+}
+.segment button { background:transparent; color:var(--muted); }
+.segment button.active { background:var(--rose); color:white; }
+.filters { display:grid; grid-template-columns:1fr 125px; gap:8px; }
+.debt-card {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:15px;
+  margin-bottom:11px;
+}
+.card-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+.person { font-size:16px; font-weight:750; }
+.direction { font-size:12px; color:var(--muted); margin-top:4px; }
+.amount { font-size:18px; font-weight:800; margin-top:12px; }
+.remaining { font-size:13px; color:var(--muted); margin-top:4px; }
+.status {
+  display:inline-block;
+  font-size:11px;
+  border-radius:20px;
+  padding:6px 9px;
+  background:#FFF0F4;
+  color:var(--rose);
+  white-space:nowrap;
+}
+.status.settled { background:#EAF4ED; color:var(--green); }
+.progress { height:6px; background:#F8EAF0; border-radius:8px; margin-top:12px; overflow:hidden; }
+.progress span { display:block; height:100%; background:var(--rose); }
+.card-actions { display:flex; gap:8px; margin-top:13px; flex-wrap:wrap; }
+details { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
+summary { cursor:pointer; font-size:13px; font-weight:700; }
+.history-item { font-size:12px; padding:9px 0; border-bottom:1px solid #F7E9EE; }
+.history-item:last-child { border-bottom:0; }
+.muted { color:var(--muted); }
+.empty { text-align:center; color:var(--muted); padding:25px 10px; font-size:14px; }
+.backup-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.backup-actions button { flex:1; }
+footer { text-align:center; font-size:11px; color:var(--muted); padding:15px; }
+.hidden { display:none !important; }
+@media(min-width:520px) {
+  main { padding-left:22px; padding-right:22px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">♡ DebtBook</div>
+    <div class="tagline">A little clarity for your money matters</div>
+  </div>
+</header>
+
+<main>
+  <div class="summary">
+    <div class="stat">
+      <small>People owe me</small>
+      <strong id="owedToMe">RM 0.00</strong>
+    </div>
+    <div class="stat">
+      <small>I owe others</small>
+      <strong id="iOwe">RM 0.00</strong>
+    </div>
+  </div>
+
+  <div class="section-title">Add a debt</div>
+  <section class="panel">
+    <div class="segment">
+      <button type="button" id="toMeBtn" class="active">They owe me</button>
+      <button type="button" id="iOweBtn">I owe them</button>
+    </div>
+    <form id="debtForm">
+      <label for="person">Person's name</label>
+      <input id="person" required maxlength="60" placeholder="e.g. Aina">
+
+      <label for="amount">Debt amount (RM)</label>
+      <input id="amount" type="number" min="0.01" step="0.01" required placeholder="0.00">
+
+      <label for="debtDate">Date</label>
+      <input id="debtDate" type="date" required>
+
+      <label for="note">Note (optional)</label>
+      <textarea id="note" maxlength="300" placeholder="What was the debt for?"></textarea>
+
+      <button class="primary" type="submit">＋ Save debt</button>
+    </form>
+  </section>
+
+  <div class="section-title">My debt records</div>
+  <div class="filters">
+    <input id="search" placeholder="Search a person..." aria-label="Search a person">
+    <select id="filter" aria-label="Filter debts">
+      <option value="all">All debts</option>
+      <option value="pending">Pending</option>
+      <option value="partial">Partially paid</option>
+      <option value="settled">Settled</option>
+    </select>
+  </div>
+  <div id="debtList" style="margin-top:13px"></div>
+
+  <div class="section-title">Backup & restore</div>
+  <section class="panel">
+    <p class="muted" style="font-size:13px;line-height:1.5;margin-top:0">
+      Keep a copy of your records somewhere safe. You can restore them if you change phones or lose your browser data.
+    </p>
+    <div class="backup-actions">
+      <button class="secondary" id="exportBtn" type="button">Download backup</button>
+      <button class="secondary" id="importBtn" type="button">Restore backup</button>
+    </div>
+    <input id="backupFile" type="file" accept="application/json,.json" class="hidden">
+  </section>
+</main>
+
+<footer>DebtBook · Your records stay on this device</footer>
+
+<script>
+const STORAGE_KEY = "debtbook_records_v1";
+let debts = [];
+let direction = "toMe";
+
+const $ = id => document.getElementById(id);
+const money = n => "RM " + Number(n || 0).toFixed(2);
+const today = () => new Date().toISOString().slice(0,10);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function remaining(debt) {
+  const paid = (debt.payments || []).reduce((sum,p) => sum + Number(p.amount), 0);
+  return Math.max(0, Number(debt.amount) - paid);
+}
+function status(debt) {
+  const left = remaining(debt);
+  if (left <= 0.001) return "settled";
+  const paid = Number(debt.amount) - left;
+  return paid > 0 ? "partial" : "pending";
+}
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(debts));
+}
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    debts = Array.isArray(saved) ? saved : [];
+  } catch {
+    debts = [];
+  }
+}
+function setDirection(value) {
+  direction = value;
+  $("toMeBtn").classList.toggle("active", value === "toMe");
+  $("iOweBtn").classList.toggle("active", value === "iOwe");
+}
+$("toMeBtn").addEventListener("click", () => setDirection("toMe"));
+$("iOweBtn").addEventListener("click", () => setDirection("iOwe"));
+$("debtDate").value = today();
+
+$("debtForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const person = $("person").value.trim();
+  const amount = Number($("amount").value);
+  if (!person || !Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a name and a valid amount.");
+    return;
+  }
+  debts.unshift({
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
+    person,
+    direction,
+    amount: Math.round(amount * 100) / 100,
+    date: $("debtDate").value || today(),
+    note: $("note").value.trim(),
+    payments: []
+  });
+  save();
+  $("debtForm").reset();
+  $("debtDate").value = today();
+  setDirection("toMe");
+  render();
+  alert("Debt saved!");
+});
+
+function addPayment(id) {
+  const debt = debts.find(d => d.id === id);
+  if (!debt) return;
+  const left = remaining(debt);
+  if (left <= 0) return alert("This debt is already settled.");
+  const answer = prompt("Remaining balance: " + money(left) + "\nEnter repayment amount (RM):");
+  if (answer === null) return;
+  const amount = Number(answer);
+  if (!Number.isFinite(amount) || amount <= 0 || amount > left + 0.001) {
+    return alert("Enter an amount greater than zero and no more than " + money(left) + ".");
+  }
+  const date = prompt("Payment date (YYYY-MM-DD):", today());
+  if (date === null) return;
+  debt.payments.push({
+    amount: Math.round(amount * 100) / 100,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today()
+  });
+  save();
+  render();
+}
+function deleteDebt(id) {
+  if (!confirm("Delete this debt and its payment history? This cannot be undone unless you have a backup.")) return;
+  debts = debts.filter(d => d.id !== id);
+  save();
+  render();
+}
+function render() {
+  const query = $("search").value.trim().toLowerCase();
+  const filter = $("filter").value;
+
+  const totalToMe = debts.filter(d => d.direction === "toMe").reduce((s,d) => s + remaining(d), 0);
+  const totalIOwe = debts.filter(d => d.direction === "iOwe").reduce((s,d) => s + remaining(d), 0);
+  $("owedToMe").textContent = money(totalToMe);
+  $("iOwe").textContent = money(totalIOwe);
+
+  const shown = debts.filter(d => {
+    const matchesName = d.person.toLowerCase().includes(query);
+    const s = status(d);
+    const matchesStatus = filter === "all" || filter === s;
+    return matchesName && matchesStatus;
+  });
+
+  if (!shown.length) {
+    $("debtList").innerHTML = '<div class="empty">No debt records found.<br>Add your first record above ♡</div>';
+    return;
+  }
+
+  $("debtList").innerHTML = shown.map(d => {
+    const left = remaining(d);
+    const paid = Number(d.amount) - left;
+    const s = status(d);
+    const percent = Math.min(100, Math.max(0, paid / Number(d.amount) * 100));
+    const label = s === "settled" ? "Settled" : s === "partial" ? "Partially paid" : "Pending";
+    const history = (d.payments || []).length
+      ? d.payments.map(p => `<div class="history-item">${escapeHTML(p.date)} · <strong>${money(p.amount)}</strong></div>`).join("")
+      : '<p class="muted" style="font-size:12px">No repayments recorded yet.</p>';
+
+    return `
+      <article class="debt-card">
+        <div class="card-top">
+          <div>
+            <div class="person">${escapeHTML(d.person)}</div>
+            <div class="direction">${d.direction === "toMe" ? "They owe me" : "I owe them"} · ${escapeHTML(d.date)}</div>
+          </div>
+          <span class="status ${s === "settled" ? "settled" : ""}">${label}</span>
+        </div>
+        <div class="amount">${money(d.amount)}</div>
+        <div class="remaining">${s === "settled" ? "Fully paid" : "Remaining: " + money(left)} · Paid: ${money(paid)}</div>
+        <div class="progress"><span style="width:${percent}%"></span></div>
+        ${d.note ? `<p class="muted" style="font-size:13px;margin:11px 0 0">${escapeHTML(d.note)}</p>` : ""}
+        <div class="card-actions">
+          ${s !== "settled" ? `<button class="primary small-button" style="width:auto;margin:0" data-pay="${escapeHTML(d.id)}">＋ Record repayment</button>` : ""}
+          <button class="secondary small-button" data-history="${escapeHTML(d.id)}">Payment history</button>
+          <button class="danger small-button" data-delete="${escapeHTML(d.id)}">Delete</button>
+        </div>
+        <details id="history-${escapeHTML(d.id)}">
+          <summary>View repayment details</summary>
+          ${history}
+        </details>
+      </article>`;
+  }).join("");
+
+  $("debtList").querySelectorAll("[data-pay]").forEach(btn =>
+    btn.addEventListener("click", () => addPayment(btn.dataset.pay))
+  );
+  $("debtList").querySelectorAll("[data-delete]").forEach(btn =>
+    btn.addEventListener("click", () => deleteDebt(btn.dataset.delete))
+  );
+  $("debtList").querySelectorAll("[data-history]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const panel = $("history-" + btn.dataset.history);
+      panel.open = !panel.open;
+    })
+  );
+}
+$("search").addEventListener("input", render);
+$("filter").addEventListener("change", render);
+
+$("exportBtn").addEventListener("click", () => {
+  const backup = {
+    app: "DebtBook",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    debts
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "DebtBook-backup-" + today() + ".json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+$("importBtn").addEventListener("click", () => $("backupFile").click());
+$("backupFile").addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const records = Array.isArray(data) ? data : data.debts;
+    if (!Array.isArray(records) || !records.every(d =>
+      d && typeof d.person === "string" &&
+      ["toMe","iOwe"].includes(d.direction) &&
+      Number.isFinite(Number(d.amount)) && Number(d.amount) > 0 &&
+      Array.isArray(d.payments)
+    )) throw new Error("Invalid backup");
+    if (!confirm("Restore this backup? Your current DebtBook records will be replaced.")) return;
+    debts = records;
+    save();
+    render();
+    alert("Backup restored successfully!");
+  } catch {
+    alert("This file doesn't look like a valid DebtBook backup.");
+  } finally {
+    event.target.value = "";
+  }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
+
